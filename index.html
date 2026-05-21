@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KomSos - Dinamika & Hambatan Sosial</title>
+    <style>
+        /* --- GLOBAL STYLES & VARIABLE --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #120c41 0%, #1e156d 50%, #0a0627 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            padding-bottom: 50px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 25px;
+        }
+
+        /* --- NAVIGATION BAR (GLASSMORPHISM) --- */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            list-style: none;
+        }
+
+        .nav-item {
+            padding: 10px 22px;
+            border-radius: 25px;
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-item.active {
+            background: #ffffff;
+            color: #1e156d;
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+        }
+
+        /* --- APP VIEWS (TAB CONTROLLER) --- */
+        .view-section {
+            display: none;
+        }
+        .view-section.active-view {
+            display: block;
+        }
+
+        /* --- HERO SECTION / JUMBOTRON --- */
+        .hero {
+            text-align: center;
+            padding: 50px 20px 30px 20px;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            background: linear-gradient(to right, #ffffff, #b3a6ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.7);
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* --- MATERIAL GRID LAYOUT (6 CARDS - SYMMETRICAL) --- */
+        .material-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 992px) { .material-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 650px) { .material-grid { grid-template-columns: 1fr; } }
+
+        /* --- MATERIAL CARD STYLES --- */
+        .card {
+            border-radius: 28px;
+            padding: 35px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 280px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-icon { font-size: 36px; margin-bottom: 20px; }
+        .card-title { font-size: 20px; font-weight: 700; margin-bottom: 15px; }
+        .card-desc { font-size: 14px; line-height: 1.6; margin-bottom: 25px; flex-grow: 1; }
+        .card-link { text-decoration: none; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+
+        /* CARD COLORS (PASTEL VARIATIONS) */
+        .card-purple { background-color: #e8e5ff; color: #4e3cb4; } .card-purple .card-desc { color: #5c4eb9; }
+        .card-blue { background-color: #d4f6ff; color: #1c6b82; } .card-blue .card-desc { color: #2a7a91; }
+        .card-green { background-color: #d1f7dc; color: #1e6b3b; } .card-green .card-desc { color: #2b7a4a; }
+        .card-orange { background-color: #ffe8d6; color: #a0522d; } .card-orange .card-desc { color: #b2663e; }
+        .card-yellow { background-color: #fff4cc; color: #8a6d00; } .card-yellow .card-desc { color: #94790a; }
+        .card-pink { background-color: #ffe2e2; color: #a83939; } .card-pink .card-desc { color: #b54a4a; }
+
+        /* --- MODAL SECTION --- */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 6, 39, 0.8); backdrop-filter: blur(8px); z-index: 200;
+            justify-content: center; align-items: center; padding: 20px;
+        }
+        .modal-content {
+            background: #1e156d; border: 1px solid rgba(255, 255, 255, 0.1); padding: 40px;
+            border-radius: 24px; max-width: 750px; width: 100%; max-height: 85vh; overflow-y: auto; position: relative;
+        }
+        .close-modal {
+            position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.1);
+            border: none; color: white; width: 35px; height: 35px; border-radius: 50%; cursor: pointer;
+        }
+        .modal-content h2 { margin-bottom: 20px; border-bottom: 2px solid rgba(255,255,255,0.1); padding-bottom: 10px; color: #fff;}
+        .modal-content h3 { margin: 15px 0 10px 0; color: #b3a6ff; font-size: 1.1rem;}
+        .modal-content p, .modal-content li { color: rgba(255,255,255,0.8); line-height: 1.6; margin-bottom: 12px;}
+        .modal-content ul, .modal-content ol { padding-left: 20px;}
+
+        /* --- FLASHCARD SECTION --- */
+        .flashcard-section {
+            margin-top: 70px; background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 28px; padding: 40px; text-align: center;
+        }
+        .flashcard-container { display: flex; flex-direction: column; align-items: center; margin-top: 30px; }
+        .flashcard { width: 100%; max-width: 550px; height: 260px; perspective: 1000px; cursor: pointer; }
+        .flashcard-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; }
+        .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 35px; border-radius: 24px; }
+        .card-front { background: linear-gradient(135deg, #2a1e94 0%, #1e156d 100%); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.15); }
+        .card-back { background: #ffffff; color: #120c41; transform: rotateY(180deg); overflow-y: auto; }
+        .flashcard-controls { display: flex; gap: 15px; margin-top: 25px; }
+
+        /* --- QUIZ SYSTEM STYLES --- */
+        .quiz-wrapper {
+            max-width: 800px;
+            margin: 40px auto 0 auto;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+        }
+        .quiz-progress { font-size: 14px; color: #b3a6ff; font-weight: 600; margin-bottom: 10px; text-transform: uppercase; }
+        .quiz-question { font-size: 21px; font-weight: 700; line-height: 1.4; margin-bottom: 30px; }
+        .options-container { display: flex; flex-direction: column; gap: 15px; }
+        .option-btn {
+            background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 18px 25px; border-radius: 16px; color: #fff; font-size: 16px; text-align: left;
+            cursor: pointer; transition: all 0.2s ease; font-weight: 500;
+        }
+        .option-btn:hover { background: rgba(255, 255, 255, 0.15); transform: translateX(5px); }
+        .option-btn.correct { background-color: #27ae60 !important; border-color: #2ecc71 !important; color: #fff !important; }
+        .option-btn.wrong { background-color: #c0392b !important; border-color: #e74c3c !important; color: #fff !important; }
+        .option-btn.disabled { pointer-events: none; opacity: 0.6; }
+        .option-btn.correct.disabled, .option-btn.wrong.disabled { opacity: 1; }
+        .quiz-feedback { margin-top: 25px; padding: 15px; border-radius: 12px; font-weight: 600; display: none; }
+        .result-screen { text-align: center; padding: 30px 0; display: none; }
+        .score-display { font-size: 4rem; font-weight: 800; color: #2ecc71; margin: 20px 0; }
+
+        /* --- BUTTONS & TABLES --- */
+        .btn {
+            background: rgba(255, 255, 255, 0.08); color: white; border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 12px 28px; font-size: 15px; font-weight: 600; border-radius: 20px; cursor: pointer; transition: all 0.2s;
+        }
+        .btn:hover { background: #ffffff; color: #1e156d; }
+        .btn-primary { background: #ffffff; color: #1e156d; font-weight: 700; margin-top: 20px;}
+        .btn-primary:hover { background: #b3a6ff; }
+        .card-indicator { margin-top: 15px; font-size: 14px; color: rgba(255, 255, 255, 0.5); }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; color: #fff; }
+        th, td { padding: 12px; border: 1px solid rgba(255,255,255,0.15); text-align: left; font-size: 14px; }
+        th { background: rgba(255,255,255,0.1); }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo"><span>📡</span> Kelompok 8</div>
+        <div style="display: flex; align-items: center; gap: 20px; position: relative;">
+            
+            <div class="dropdown-wrapper" style="position: relative;">
+                <button class="btn-dropdown" onclick="toggleDropdown(event)" style="background: rgba(255, 255, 255, 0.08); color: white; border: 1px solid rgba(255, 255, 255, 0.15); padding: 10px 20px; font-size: 14px; font-weight: 600; border-radius: 20px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.3s;">
+                    👥 Anggota Kelompok <span id="dropdown-arrow" style="font-size: 10px; transition: transform 0.3s;">▼</span>
+                </button>
+                
+                <div id="dropdown-menu" style="display: none; position: absolute; top: 45px; right: 0; background: #1e156d; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 16px; padding: 15px; min-width: 180px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); z-index: 150; text-align: left;">
+                    <div style="font-size: 14px; line-height: 1.8; color: rgba(255, 255, 255, 0.9); font-weight: 500;">
+                        1. Achmad Fauzan<br>
+                        2. Iqbal Azzahri<br>
+                        3. Nurul Inayah
+                    </div>
+                </div>
+            </div>
+
+            <ul class="nav-links">
+                <li><a class="nav-item active" id="nav-materi" onclick="switchView('materi')">📚 Materi</a></li>
+                <li><a class="nav-item" id="nav-kuis" onclick="switchView('kuis')">❓ Kuis</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        
+        <div id="view-materi" class="view-section active-view">
+            <div class="hero">
+                <h1>Dinamika & Hambatan Sosial</h1>
+                <p>Masyarakat tidak pernah bersifat statis, melainkan bergerak dinamis. Namun, ada pula faktor-faktor retardan yang sengaja maupun alami memperlambat perubahan tersebut.</p>
+            </div>
+
+            <div class="material-grid">
+                <div class="card card-purple">
+                    <div>
+                        <div class="card-icon">💬</div>
+                        <div class="card-title">Pengertian Dinamika</div>
+                        <div class="card-desc">Proses perubahan, pergeseran, atau perkembangan yang terjadi dalam struktur, fungsi, and interaksi sosial masyarakat.</div>
+                    </div>
+                    <div class="card-link" onclick="openModal('modal-pengertian')">Baca selengkapnya →</div>
+                </div>
+                <div class="card card-blue">
+                    <div>
+                        <div class="card-icon">🔤</div>
+                        <div class="card-title">Ciri-Ciri Dinamika Sosial</div>
+                        <div class="card-desc">Karakteristik perubahan sosial: Bersifat kontinu, adanya interaksi, konflik, akomodasi, serta pola perilaku baru.</div>
+                    </div>
+                    <div class="card-link" onclick="openModal('modal-ciri')">Baca selengkapnya →</div>
+                </div>
+                <div class="card card-green">
+                    <div>
+                        <div class="card-icon">🌐</div>
+                        <div class="card-title">Faktor Pendorong</div>
+                        <div class="card-desc">Analisis faktor pemicu gerakan sosial yang berasal dari dalam (internal) maupun dari luar (eksternal) masyarakat.</div>
+                    </div>
+                    <div class="card-link" onclick="openModal('modal-faktor')">Baca selengkapnya →</div>
+                </div>
+                <div class="card card-orange">
+                    <div>
+                        <div class="card-icon">⚠️</div>
+                        <div class="card-title">Faktor Penghambat</div>
+                        <div class="card-desc">Mengenal Faktor Retardan: Kondisi internal, eksternal, dan vested interest yang membuat masyarakat stagnan dan kolot.</div>
+                    </div>
+                    <div class="card-link" onclick="openModal('modal-penghambat')">Baca selengkapnya →</div>
+                </div>
+                <div class="card card-yellow">
+                    <div>
+                        <div class="card-icon">⭐</div>
+                        <div class="card-title">Penerapan Real</div>
+                        <div class="card-desc">Studi kasus nyata peralihan e-commerce, pergeseran peran gender, hingga transformasi digital dunia pendidikan.</div>
+                    </div>
+                    <div class="card-link" onclick="openModal('modal-penerapan')">Baca selengkapnya →</div>
+                </div>
+                <div class="card card-pink">
+                    <div>
+                        <div class="card-icon">🏠</div>
+                        <div class="card-title">Urgensi Kajian</div>
+                        <div class="card-desc">Mengapa dinamika penting? Tanpa adanya dinamika, masyarakat akan mengalami stagnasi, ketertinggalan, dan rentan punah.</div>
+                    </div>
+                    <div class="card-link" onclick="openModal('modal-urgensi')">Baca selengkapnya →</div>
+                </div>
+            </div>
+
+            <div class="flashcard-section">
+                <h2>⚡ Mini Game: Flashcard Evaluasi</h2>
+                <p style="color: rgba(255,255,255,0.6); font-size: 15px; margin-bottom: 10px;">Uji ketajaman berpikir Anda sebelum masuk ke menu kuis asli.</p>
+                <div class="flashcard-container">
+                    <div class="flashcard" id="card" onclick="flipCard()">
+                        <div class="flashcard-inner">
+                            <div class="card-front" id="card-question"></div>
+                            <div class="card-back" id="card-answer"></div>
+                        </div>
+                    </div>
+                    <div class="card-indicator" id="card-indicator">Kartu 1 dari 6</div>
+                    <div class="flashcard-controls">
+                        <button class="btn" onclick="prevCard(event)">⏮️ Sebelumnya</button>
+                        <button class="btn" onclick="nextCard(event)">Selanjutnya ⏭️</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-kuis" class="view-section">
+            <div class="hero">
+                <h1>Evaluasi Akademis: Kuis Dinamika Sosial</h1>
+                <p>Uji pemahaman komprehensif Anda mengenai pendorong maupun penghambat dinamika sosial melalui 5 pertanyaan pilihan ganda.</p>
+            </div>
+
+            <div class="quiz-wrapper">
+                <div id="quiz-play-screen">
+                    <div class="quiz-progress" id="quiz-progress-text">Pertanyaan 1 dari 5</div>
+                    <div class="quiz-question" id="quiz-question-text">Memuat pertanyaan...</div>
+                    <div class="options-container" id="quiz-options-container"></div>
+                    <div class="quiz-feedback" id="quiz-feedback"></div>
+                    <div style="text-align: right; margin-top: 25px;">
+                        <button class="btn" id="btn-next-quiz" onclick="handleNextQuizQuestion()" style="display: none;">Pertanyaan Selanjutnya ➡️</button>
+                    </div>
+                </div>
+
+                <div id="quiz-result-screen" class="result-screen">
+                    <h2>Kuis Selesai!</h2>
+                    <p style="color: rgba(255,255,255,0.7); margin-top: 10px;">Berikut adalah hasil pencapaian pemahaman Anda:</p>
+                    <div class="score-display" id="display-final-score">0</div>
+                    <p id="quiz-evaluation-text">Evaluasi tingkat pemahaman Anda sedang dikalkulasi.</p>
+                    <button class="btn btn-primary" onclick="resetQuiz()">🔄 Ulangi Kuis</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal" id="modal-pengertian">
+        <div class="modal-content"><button class="close-modal" onclick="closeModal()">✕</button>
+            <h2>1. Pengertian Dinamika Sosial</h2>
+            <p>Secara etimologi, <strong>dinamika</strong> berarti bergerak atau bertenaga, sedangkan <strong>sosial</strong> berkaitan dengan masyarakat.</p>
+            <p>Dinamika sosial adalah seluruh proses perubahan, pergeseran, atau perkembangan yang terjadi dalam struktur, fungsi, dan interaksi sosial suatu masyarakat dari waktu ke waktu.</p>
+            <p>Perubahan ini tidak terjadi begitu saja, melainkan didorong oleh interaksi antarindividu, antarkelompok, maupun akibat faktor eksternal seperti teknologi dan lingkungan.</p>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-ciri">
+        <div class="modal-content"><button class="close-modal" onclick="closeModal()">✕</button>
+            <h2>2. Ciri-Ciri Dinamika Sosial</h2>
+            <p>Karakteristik pemenuhan parameter fenomena dinamika sosial:</p>
+            <ul>
+                <li><strong>Bersifat Dinamis dan Kontinu:</strong> Perubahan bergerak secara lambat (evolusi) atau cepat (revolusi).</li>
+                <li><strong>Adanya Interaksi Sosial:</strong> Hubungan timbal balik aktif antaranggota masyarakat.</li>
+                <li><strong>Adanya Konflik dan Akomodasi:</strong> Resolusi ketegangan sosial menuju kompromi/tatanan baru.</li>
+                <li><strong>Memiliki Pola Perilaku:</strong> Terbentuknya keteraturan tindakan kolektif baru.</li>
+                <li><strong>Adanya Kesamaan Kepentingan:</strong> Bergerak demi pencapaian tujuan kelompok secara komunal.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-faktor">
+        <div class="modal-content"><button class="close-modal" onclick="closeModal()">✕</button>
+            <h2>3. Faktor Pendorong Dinamika Sosial</h2>
+            <p><strong>Faktor Internal:</strong></p>
+            <ul><li>Perubahan Jumlah Penduduk (Urbanisasi, demografi).</li><li>Penemuan Baru / Inovasi Sistemik.</li><li>Konflik Internal antar-kelompok kepentingan.</li><li>Pemberontakan / Revolusi massal.</li></ul>
+            <p style="margin-top: 15px;"><strong>Faktor Eksternal:</strong></p>
+            <ul><li>Pengaruh Kebudayaan Lain (Akulturasi, asimilasi, globalisasi).</li><li>Perubahan Lingkungan Fisik / Bencana Alam.</li><li>Peperangan eksternal negara.</li></ul>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-penghambat">
+        <div class="modal-content"><button class="close-modal" onclick="closeModal()">✕</button>
+            <h2>Faktor Penghambat Dinamika Sosial (Faktor Retardan)</h2>
+            <p>Masyarakat yang mengalami hambatan ini akan cenderung statis, kolot, dan tertinggal dari peradaban luar.</p>
+            
+            <h3>1. Faktor Internal Penghambat</h3>
+            <ul>
+                <li><strong>Sikap Tradisional yang Kuat (Konservatisme):</strong> Mengagungkan masa lalu secara mutlak dan menganggap inovasi sebagai ancaman kesucian budaya.</li>
+                <li><strong>Isolasi Sosial (Kurang Hubungan Luar):</strong> Keterbatasan geografis atau menutup diri (suku pedalaman) sehingga tidak mendapat asupan informasi baru.</li>
+                <li><strong>Keterlambatan Ilmu Pengetahuan:</strong> Pendidikan rendah memicu sikap pasrah pada nasib (fatalisme) tanpa ada pemikiran kritis.</li>
+                <li><strong>Ketakutan Goyahnya Integrasi:</strong> Khawatir unsur baru merusak keserasian hidup bersama yang sudah mapan.</li>
+                <li><strong>Prasangka (Prejudice) Hal Asing:</strong> Sikap curiga berlebih terhadap kebudayaan luar sebagai bentuk penjajahan budaya.</li>
+            </ul>
+
+            <h3>2. Faktor Eksternal & Struktural Penghambat</h3>
+            <ul>
+                <li><strong>Kepentingan yang Tertanam Kuat (Vested Interest):</strong> Kelompok penguasa/elit yang sengaja menolak perubahan demi melindungi kekuasaan dan hak istimewa mereka.</li>
+                <li><strong>Sistem Stratifikasi Sosial Tertutup:</strong> Sistem kasta atau feodalisme yang mengunci mobilitas sosial individu.</li>
+                <li><strong>Hambatan Ideologis:</strong> Penolakan kolektif mutlak jika perubahan bertentangan dengan ideologi negara/keyakinan agama.</li>
+                <li><strong>Kemiskinan Ekstrem:</strong> Habisnya energi masyarakat hanya untuk bertahan hidup pokok sehari-hari sehingga tidak mampu berinovasi.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-penerapan">
+        <div class="modal-content"><button class="close-modal" onclick="closeModal()">✕</button>
+            <h2>4. Contoh Analisis Kasus di Kehidupan Nyata</h2>
+            <table>
+                <thead><tr><th>Aspek / Kasus</th><th>Fenomena Nyata</th><th>Analisis Hambatan / Dampak</th></tr></thead>
+                <tbody>
+                    <tr><td>Kesehatan Publik</td><td>Penolakan Imunisasi/Vaksinasi</td><td>Dipicu prasangka terhadap hal asing serta rendahnya iptek, melahirkan rumor konspirasi.</td></tr>
+                    <tr><td>Geografis & Digital</td><td>Stagnasi Desa Tertinggal</td><td>Isolasi wilayah memutus akses internet dan teknologi pertanian baru dari luar.</td></tr>
+                    <tr><td>Struktural Tradisional</td><td>Sistem Kasta Kuno</td><td>Stratifikasi tertutup yang melarang kasta bawah memimpin ekonomi; mematikan dinamika usaha.</td></tr>
+                    <tr><td>Gerakan Kolektif</td><td>Aksi Mahasiswa (Pendorong)</td><td>Kontras dengan hambatan, ini dorongan kolektif merubah kebijakan struktural negara.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-urgensi">
+        <div class="modal-content"><button class="close-modal" onclick="closeModal()">✕</button>
+            <h2>5. Kesimpulan Akademis & Urgensi</h2>
+            <p>Hambatan dinamika sosial utamanya berakar pada dua hal: <strong>ketakutan akan ketidakpastian</strong> dan <strong>keinginan mempertahankan kenyamanan (status quo)</strong> oleh pihak tertentu.</p>
+            <p>Sebagai akademisi, Anda harus mampu menganalisis bahwa masyarakat yang sehat adalah masyarakat yang mampu menyeimbangkan stabilitas (tidak kacau) namun tetap membuka ruang bagi dinamika agar tidak tertinggal oleh zaman.</p>
+        </div>
+    </div>
+
+    <script>
+        /* --- VIEW CONTROLLER (SPA) --- */
+        function switchView(viewName) {
+            document.querySelectorAll('.view-section').forEach(section => section.classList.remove('active-view'));
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            
+            document.getElementById(`view-${viewName}`).classList.add('active-view');
+            document.getElementById(`nav-${viewName}`).classList.add('active');
+            
+            if(viewName === 'kuis') { resetQuiz(); }
+        }
+
+        /* --- DROPDOWN CONTROL --- */
+        function toggleDropdown(event) {
+            event.stopPropagation();
+            const menu = document.getElementById('dropdown-menu');
+            const arrow = document.getElementById('dropdown-arrow');
+            
+            if (menu.style.display === 'none' || menu.style.display === '') {
+                menu.style.display = 'block';
+                arrow.style.transform = 'rotate(180deg)';
+            } else {
+                menu.style.display = 'none';
+                arrow.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // Menutup dropdown otomatis jika pengguna mengklik di luar area menu
+        window.addEventListener('click', function() {
+            const menu = document.getElementById('dropdown-menu');
+            const arrow = document.getElementById('dropdown-arrow');
+            if (menu) {
+                menu.style.display = 'none';
+                arrow.style.transform = 'rotate(0deg)';
+            }
+        });
+
+        /* --- MODAL CONTROL --- */
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
+        
+        window.onclick = function(e) { 
+            if (e.target.classList.contains('modal')) closeModal(); 
+        }
+
+        /* --- FLASHCARDS DATA & ENGINE --- */
+        const flashcards = [
+            { q: "Apa pengertian mendasar dari Dinamika Sosial?", a: "Seluruh proses perubahan, pergeseran, atau perkembangan yang terjadi dalam struktur, fungsi, dan interaksi sosial masyarakat dari waktu ke waktu." },
+            { q: "Sebutkan 3 ciri fenomena dinamika sosial!", a: "Bersifat kontinu, adanya hubungan timbal balik aktif (interaksi), serta terdapat resolusi konflik dan akomodasi." },
+            { q: "Sebutkan faktor internal pendorong dinamika masyarakat!", a: "Perubahan jumlah penduduk, penemuan teknologi baru, konflik internal, dan terjadinya revolusi/pemberontakan." },
+            { q: "Apa yang dimaksud dengan faktor retardan dalam dinamika sosial?", a: "Faktor retardan adalah faktor yang menyusahkan, memperlambat, atau menghentikan perubahan sosial, sehingga membuat masyarakat cenderung statis." },
+            { q: "Apa dampak dari Vested Interest kelompok elit terhadap perubahan sosial?", a: "Kelompok elit akan sengaja menghambat dinamika sosial karena takut kehilangan kekuasaan, kekayaan, atau hak istimewa mereka jika struktur masyarakat berubah." },
+            { q: "Mengapa isolasi geografis dapat menjadi faktor penghambat sosial?", a: "Isolasi memutus hubungan dengan masyarakat luar, sehingga komunitas tersebut tidak mendapat asupan informasi, iptek, atau kebudayaan baru." }
+        ];
+        
+        let fIndex = 0;
+        const card = document.getElementById('card');
+        
+        function updateFlashcard() {
+            card.classList.remove('flipped');
+            setTimeout(() => {
+                document.getElementById('card-question').innerHTML = `<span style='font-size:12px; opacity:0.6; margin-bottom:10px;'>PERTANYAAN</span><h3>${flashcards[fIndex].q}</h3>`;
+                document.getElementById('card-answer').innerHTML = `<span style='font-size:12px; opacity:0.6; margin-bottom:10px;'>JAWABAN</span><p style='font-size:15px; font-weight:600;'>${flashcards[fIndex].a}</p>`;
+                document.getElementById('card-indicator').innerText = `Kartu ${fIndex + 1} dari ${flashcards.length}`;
+            }, 150);
+        }
+        
+        function flipCard() { card.classList.toggle('flipped'); }
+        function nextCard(e) { e.stopPropagation(); fIndex = (fIndex + 1) % flashcards.length; updateFlashcard(); }
+        function prevCard(e) { e.stopPropagation(); fIndex = (fIndex - 1 + flashcards.length) % flashcards.length; updateFlashcard(); }
+
+        /* --- QUIZ DATA & ENGINE --- */
+        const quizQuestions = [
+            {
+                question: "Manakah di bawah ini yang merupakan definisi paling komprehensif mengenai dinamika sosial?",
+                options: [
+                    "A. Hubungan statis antar-kelompok adat dalam mempertahankan norma kuno.",
+                    "B. Seluruh proses perubahan, pergeseran, atau perkembangan struktur, fungsi, dan interaksi sosial dari waktu ke waktu.",
+                    "C. Ketegangan bersenjata antar-negara yang memicu keruntuhan ekonomi total.",
+                    "D. Pertumbuhan jumlah penduduk di perkotaan akibat angka kelahiran yang tidak terkontrol."
+                ],
+                correct: 1,
+                explanation: "Tepat. Dinamika sosial mencakup perubahan struktural, fungsional, serta pola interaksi yang terjadi di masyarakat secara kontinu."
+            },
+            {
+                question: "Sikap kelompok penguasa atau elit yang sengaja menghambat perubahan karena takut kehilangan kekuasaan atau hak istimewa disebut...",
+                options: [
+                    "A. Fatalisme Struktural",
+                    "B. Vested Interest (Kepentingan yang tertanam kuat)",
+                    "C. Konservatisme Ideologis",
+                    "D. Isolasi Sosial Komunal"
+                ],
+                correct: 1,
+                explanation: "Benar. Vested Interest membuat kelas penguasa berupaya mempertahankan status quo demi melindungi keuntungan pribadi/kelompok mereka."
+            },
+            {
+                question: "Kasus penolakan program imunisasi/vaksinasi kesehatan modern di beberapa daerah terpencil umumnya dihambat oleh faktor internal berupa...",
+                options: [
+                    "A. Sistem stratifikasi sosial terbuka dan urbanisasi.",
+                    "B. Peperangan dan bencana alam fisik.",
+                    "C. Prasangka terhadap hal asing/baru serta keterlambatan ilmu pengetahuan.",
+                    "D. Adanya kepentingan ekonomi yang tertanam kuat dari elit desa."
+                ],
+                correct: 2,
+                explanation: "Tepat. Kurangnya iptek dan adanya prasangka buruk (prejudice) terhadap intervensi medis luar memicu penolakan kolektif tersebut."
+            },
+            {
+                question: "Sistem pelapisan masyarakat (stratifikasi) yang mempersulit mobilitas sosial individu, seperti sistem kasta feodal, berakibat pada...",
+                options: [
+                    "A. Mempercepat laju revolusi industri.",
+                    "B. Mempermudah proses asimilasi kebudayaan asing.",
+                    "C. Mandeknya dinamika sosial di bidang ekonomi dan politik.",
+                    "D. Terciptanya ekuilibrum sosial yang dinamis."
+                ],
+                correct: 3,
+                explanation: "Benar. Ketika individu dikunci pada kelas sosialnya tanpa celah untuk naik kelas (stratifikasi tertutup), dinamika kompetisi ekonomi akan mati."
+            },
+            {
+                question: "Secara akademis, hambatan terhadap dinamika sosial (faktor retardan) utamanya berakar pada dua hal psikologis massa, yaitu...",
+                options: [
+                    "A. Kemajuan teknologi komunikasi dan ledakan jumlah penduduk.",
+                    "B. Ketakutan akan ketidakpastian dan keinginan mempertahankan kenyamanan status quo.",
+                    "C. Adanya asimilasi budaya publik dan tingginya tingkat pendidikan.",
+                    "D. Hambatan struktural dan aksi reformasi mahasiswa."
+                ],
+                correct: 1,
+                explanation: "Benar. Ketakutan psikologis akan hilangnya kenyamanan tradisi lama (status quo) dan kecemasan menghadapi tatanan baru yang serba tidak pasti adalah akar utama resistensi sosial."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        function loadQuizQuestion() {
+            const currentQuestion = quizQuestions[currentQuestionIndex];
+            document.getElementById('quiz-progress-text').innerText = `Pertanyaan ${currentQuestionIndex + 1} dari ${quizQuestions.length}`;
+            document.getElementById('quiz-question-text').innerText = currentQuestion.question;
+            
+            const optionsContainer = document.getElementById('quiz-options-container');
+            optionsContainer.innerHTML = '';
+            
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.innerText = option;
+                button.onclick = () => checkQuizAnswer(index);
+                optionsContainer.appendChild(button);
+            });
+            
+            document.getElementById('quiz-feedback').style.display = 'none';
+            document.getElementById('btn-next-quiz').style.display = 'none';
+        }
+
+        function checkQuizAnswer(selectedIndex) {
+            const currentQuestion = quizQuestions[currentQuestionIndex];
+            const buttons = document.querySelectorAll('#quiz-options-container .option-btn');
+            const feedbackElement = document.getElementById('quiz-feedback');
+            
+            buttons.forEach((button, index) => {
+                button.classList.add('disabled');
+                if (index === currentQuestion.correct) {
+                    button.classList.add('correct');
+                } else if (index === selectedIndex) {
+                    button.classList.add('wrong');
+                }
+            });
+            
+            if (selectedIndex === currentQuestion.correct) {
+                score += 20;
+                feedbackElement.className = 'quiz-feedback';
+                feedbackElement.style.backgroundColor = 'rgba(39, 174, 96, 0.2)';
+                feedbackElement.style.color = '#2ecc71';
+            } else {
+                feedbackElement.className = 'quiz-feedback';
+                feedbackElement.style.backgroundColor = 'rgba(192, 41, 43, 0.2)';
+                feedbackElement.style.color = '#e74c3c';
+            }
+            
+            feedbackElement.innerText = currentQuestion.explanation;
+            feedbackElement.style.display = 'block';
+            document.getElementById('btn-next-quiz').style.display = 'inline-block';
+        }
+
+        function handleNextQuizQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizQuestions.length) {
+                loadQuizQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-play-screen').style.display = 'none';
+            const resultScreen = document.getElementById('quiz-result-screen');
+            resultScreen.style.display = 'block';
+            
+            document.getElementById('display-final-score').innerText = score;
+            
+            const evaluationText = document.getElementById('quiz-evaluation-text');
+            if (score >= 80) {
+                evaluationText.innerText = "Sangat Baik! Anda memiliki pemahaman teoretis yang sangat matang tentang sosiologi perubahan.";
+            } else if (score >= 60) {
+                evaluationText.innerText = "Cukup Baik. Silakan tinjau kembali beberapa poin mengenai faktor retardan internal.";
+            } else {
+                evaluationText.innerText = "Kurang Memuaskan. Disarankan membaca ulang modul eksternal dan struktural penghambat.";
+            }
+        }
+
+        function resetQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            document.getElementById('quiz-play-screen').style.display = 'block';
+            document.getElementById('quiz-result-screen').style.display = 'none';
+            loadQuizQuestion();
+        }
+
+        // Inisialisasi awal saat halaman dimuat
+        window.onload = function() {
+            updateFlashcard();
+            loadQuizQuestion();
+        };
+    </script>
+</body>
+</html>
